@@ -1,0 +1,4 @@
+interface:
+  display_name: "FL Studio 扒谱与编曲"
+  short_description: "按参考音频校准节奏与和弦，重写吉他、鼓和铺底，分段试听并检查工程依赖"
+  default_prompt: "用 $fl-studio-remake 按现场版制作可编辑的 FL 工程，先核对节奏和和声，再逐段试听。"

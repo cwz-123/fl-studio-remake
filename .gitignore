@@ -1,0 +1,10 @@
+__pycache__/
+*.wav
+*.mp3
+*.flp
+*.mid
+*.m4a
+*.mp4
+*.zip
+.env
+.venv/
