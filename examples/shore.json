@@ -1,0 +1,23 @@
+{
+  "bpm": 108,
+  "program": 27,
+  "events": [
+    {"beat":0,"dur":0.85,"art":"down","shape":[null,3,2,0,0,0],"ms":37},
+    {"beat":0.875,"dur":0.3,"art":"up","shape":[null,null,null,0,0,0],"vel":68},
+    {"beat":1.5,"dur":0.32,"string":5,"fret":3,"art":"mute"},
+    {"beat":2,"dur":0.35,"string":2,"fret":3},
+    {"beat":2.35,"dur":0.4,"string":2,"fret":5,"art":"hammer"},
+    {"beat":2.75,"dur":0.45,"string":2,"fret":3,"art":"pull"},
+    {"beat":3.25,"dur":0.7,"string":2,"fret":5,"art":"slide","semitones":2},
+    {"beat":4,"dur":1.25,"art":"down","shape":[3,null,0,2,0,2],"ms":24},
+    {"beat":5.5,"dur":0.4,"art":"up","shape":[null,null,null,2,0,2]},
+    {"beat":6,"dur":1.2,"string":1,"fret":5,"art":"bend","semitones":2},
+    {"beat":7.25,"dur":0.65,"string":1,"fret":3},
+    {"beat":8,"dur":1.5,"art":"down","shape":[null,0,2,0,1,0]},
+    {"beat":9.5,"dur":0.5,"string":3,"fret":2},
+    {"beat":10,"dur":0.85,"string":2,"fret":1},
+    {"beat":10.75,"dur":0.64,"string":1,"fret":0},
+    {"beat":11.5,"dur":0.4,"art":"up","shape":[null,null,null,0,1,0]},
+    {"beat":12,"dur":3.6,"art":"down","shape":[1,null,3,2,1,0],"ms":52}
+  ]
+}

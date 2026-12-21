@@ -1,67 +1,99 @@
-# FL Studio 扒谱与编曲 · Codex Skill
+# FL Studio 扒谱与编曲
 
-> 一段吉他听起来总慢半拍，先别急着把它往前拖。
+[English](README.en.md) · [命令手册](fl-studio-remake/references/tools.md) · [11 首歌复盘](fl-studio-remake/references/cases.md) · [测试记录](docs/validation.md) · [更新日志](CHANGELOG.md)
 
-做《我的角色》时，前奏和尾奏的同一个音反复被听成拖拍，间奏却很稳。把三段放在一起，再单独听另一把节奏吉他，才有办法判断该改哪一轨。这个项目把 **11 首歌**里反复遇到的编曲问题整理成 Codex 可以执行的工作流程，附一个本地慢速 A/B 试听工具。
+**把录音变成能改的 MIDI，再把音符写成吉他手能检查的弦位和奏法。** 这是一套中文 Codex Skill 和可独立运行的 Python 工具。音频在本地处理。没有 FL Studio 也可以扒谱、编辑 MIDI、检查拖拍和试听。
 
-[快速开始](#快速开始) · [11 首复盘](fl-studio-remake/references/cases.md) · [分轨排查](fl-studio-remake/references/arrangement.md) · [技能入口](fl-studio-remake/SKILL.md)
+一段吉他听起来慢半拍，该拖动哪条轨？做《我的角色》时，头尾的同一句总有一个音显慢，间奏却很稳。把三遍主音对齐，再把节奏吉他静音，才有办法区分主音起点、另一把琴的重拍和采样前导。这也是整套工具的出发点。
 
-## 能做什么
+## 先听 19 秒
 
-| 场景 | 重点检查 |
-|---|---|
-| 演唱会扒谱 | 现场速度漂移、乐器进出、观众合唱、鼓加花和副歌落点 |
-| 吉他 MIDI | 同弦连奏、扫弦方向、闷音疏密、推弦目标与失真均匀度 |
-| 钢琴与弦乐 | 踏板换气、内声碰撞、铺底断层和人声音区 |
-| DJ 与 City Pop | 底鼓和贝斯的关系、切分、转调及段落能量 |
-| 已有工程返修 | 根据截图定位小节，保留满意的版本，复查重复句和采样依赖 |
+[▶ 同一段吉他的两种弹法 MP3](examples/compare.mp3) · [过载试听 MP3](examples/drive.mp3) · [下载六弦 MIDI](examples/shore.mid) · [查看指法 JSON](examples/shore.json)
 
-## 快速开始
+原创练习《Shore》，108 BPM。先听 9 秒强制对齐、力度相同的版本，静音半秒后再听上下扫弦、轻重和连奏。使用合成拨弦便于比较起音，不含商业采样或原曲。过载试听单独演示效果链。
 
-需要支持 Skills 的 Codex。直接操作工程还需要可用的 FL Studio、相应音源和桌面操作能力。仅运行试听工具需要 Python 3.9+ 和 PATH 中的 FFmpeg，无需安装 Python 第三方包。
+![在 FL Studio 20 打开脚本生成的 Shore 工程，六根弦按轨道分色](docs/shore.png)
 
-下载仓库并解压，在含有本 README 的目录中运行 PowerShell。也可以手动复制同名技能目录。
+*实机截图 · FL Studio 20.8.4。六个 Pattern、39 个音符。FLP 草稿用于检查布局，推弦和控制器请使用 MIDI。*
+
+## 工作流程
+
+```mermaid
+flowchart LR
+    A[本地音频] --> B[音符与和弦候选]
+    B --> C[慢放和节拍复核]
+    C --> D[单音指法规划]
+    D --> E[手标扫弦与击勾弦]
+    E --> F[六弦 MIDI]
+    F --> G[监听和分轨检查]
+    G -->|局部修正| E
+    G --> H[FL 工程]
+```
+
+| 要解决的问题 | 工具 | 输出 |
+|---|---|---|
+| 从录音找音符、速度和和弦 | transcribe | MIDI、起止秒数、音高、强度、调性与频谱候选 |
+| 独奏在哪根弦弹 | fingering | 考虑换弦与把位移动的指法 JSON |
+| 扫弦像齐奏，推弦跑音 | guitar、contour | 逐弦 MIDI、奏法表、音高偏差曲线 CSV |
+| 音色过尖或过闷 | preview、amp | 合成或自备轮换采样试听、离线 VST3 处理 |
+| 几个音慢，整段不能移动 | audit、edit、compare | 毫秒差、局部修订 MIDI、慢速 A/B |
+| 练习贝斯跟鼓、主副歌层次 | groove | [City Pop](examples/city.mid) · [Rock](examples/rock.mid) · [Club](examples/club.mid) |
+| 从 MIDI 建播放列表 | fl20 | 本地模板生成的分色 FLP 采样器草稿 |
+
+## Windows 一键安装
+
+准备 Python 3.10+ 和 PATH 中的 FFmpeg。实测 Windows、Python 3.12、CPU。下载 [源码 ZIP](https://github.com/cwz-123/fl-studio-remake/archive/refs/heads/main.zip) 解压，在含 install.ps1 的目录打开 PowerShell。
+
+```powershell
+./install.ps1
+```
+
+脚本创建独立 Python 环境、安装依赖并校验模型 SHA-256。已有旧版时先备份自定义修改，再运行 `./install.ps1 -Update`。Python 命令指向商店时用 `-Python '实际的python.exe完整路径'`。重开 Codex 会话即可使用。无需 GitHub 令牌。
+
+## 不用 Codex，直接跑一个完整例子
+
+在仓库根目录执行。以下命令使用上一步安装的解释器，从原创指法生成 MIDI、渲染试听、反向扒谱并检查偏差。再次执行请更换输出路径。
 
 ```powershell
 $base = if ($env:CODEX_HOME) { $env:CODEX_HOME } else { Join-Path $HOME '.codex' }
-$skills = Join-Path $base 'skills'
-New-Item -ItemType Directory -Force -Path $skills | Out-Null
-if (Test-Path "$skills/fl-studio-remake") { throw '已有同名技能，请先核对版本' }
-Copy-Item -Recurse -LiteralPath ./fl-studio-remake -Destination $skills
+$py = Join-Path $base 'fl-remake-env/Scripts/python.exe'
+$s = Join-Path $base 'skills/fl-studio-remake/scripts'
+& $py "$s/guitar.py" examples/shore.json played
+& $py "$s/preview.py" played/guitar.mid dry.wav
+& $py "$s/transcribe.py" dry.wav draft --bpm 108 --low 40 --high 84
+& $py "$s/audit.py" played/guitar.mid draft/notes.mid --window 75
 ```
 
-重新打开 Codex 会话，提供你有权使用的音频或工程，然后试试下面的指令。
+换成自己的独奏时，用 `--solo` 输出单声部，再用 fingering 规划指板。扫弦请保留复音。详见 [参数、插件与 FL 模板](fl-studio-remake/references/tools.md)。
 
-### 复刻现场版
+## 给 Codex 的三种任务
 
-> $fl-studio-remake 以现场版为准，录音室版只帮助辨音。先标速度和和弦，吉他自己写 MIDI。检查每次进副歌前后两小节，保存可编辑工程，不导出成品。
+> $fl-studio-remake 按现场版扒谱，录音室版只辅助辨音。先列速度锚点、和弦和每段乐器，吉他自己写 MIDI，保存可编辑工程。
 
-### 修一段吉他
+> $fl-studio-remake 第三小节 D6 听着慢。间奏这一句是准的，先比较起音，再静音第二把吉他验证。只改确认错位的音。
 
-> $fl-studio-remake 前奏第 3 小节的 D6 慢，间奏正常。比较三遍同句，把节奏吉他静音再听一次。只修改确认错位的声部，告诉我改了哪个音。
+> $fl-studio-remake 只做最后一次升调副歌到尾音，改成 City Pop。底鼓落在第一拍、第二拍后半和第三拍，让 slap 贝斯跟鼓走。
 
-### 改编一段副歌
+## 实测与限制
 
-> $fl-studio-remake 从最后一遍副歌开始做 City Pop，保留原唱到尾音。先把鼓和 slap 贝斯的律动做稳，再安排电钢与铃声。保留完整收尾。
+9 项本机测试通过。合成单音 16/16，指定速度和门限的三和弦 4/4。另用本地清音吉他采样渲染 39 音练习，门限 0.70 下命中 36 个、漏 3 个、多 6 个。**这组结果只描述一个短样例，不代表商业混音的识别率。** [方法与失败例](docs/validation.md)
 
-## 慢速 A/B 试听
+- 自动扒谱输出候选，不分离人声、不推断每种真实奏法。演唱会速度变化、鼓、人声和高增益吉他会干扰判断。
+- FLP 生成依赖特定 FL 20 空白模板。效果器控制为本地离线宿主，不会遥控 FL 已打开的插件窗口。
+- [乐器排查](fl-studio-remake/references/arrangement.md) · [风格、混音与音源](fl-studio-remake/references/production.md) · [技能入口](fl-studio-remake/SKILL.md)
 
-原曲 14 秒和工程 12.5 秒如果对应同一拍，可这样生成一段对照音频。
+## 常见问题
 
-```powershell
-python ./fl-studio-remake/scripts/compare.py ref.wav mix.wav check.wav --a 14 --b 12.5 --seconds 5 --speed 0.75
-```
+**为什么 120 BPM 变成 60？** 连续一秒换一次和弦时，重音可能被当成一拍。用鼓确认后传入 --bpm 120。
 
-先听原曲，再隔半秒听工程。每段取原速 5 秒，以 0.75 倍速播放并保持音高。输出为 48 kHz 双声道 WAV，已有文件不会被覆盖。将速度改为 1 并换个输出文件名，可检查正常速度下的律动。工具不上传音频，也不自动校准起点。
+**为什么吉他多了很多音？** 缩小音域、提高门限并和原音交替听。失真泛音、推弦经过音和再触弦都可能被写成新音。
 
-## 适用边界
+**为什么推弦带着其他弦一起跑？** 确认音源接收独立通道，设置相同的弯音范围。单通道插件可分轨加载实例。
 
-这是编曲工作流和辅助脚本。它不包含 FL Studio、商业插件、歌曲分轨或现成工程。能否直接编辑、试听和保存取决于本机工具。案例是制作反馈，未做盲听评分。无法监听时应明确告知，不以波形检查替代听感。
+**为什么打开工程只听到一根弦？** 切到 SONG，确认采样路径和每轨路由。检查完整奏法时使用 MIDI。
 
-## 反馈与贡献
+## 路线图、反馈与许可
 
-欢迎在 Issue 中提供可复现的小节范围、预期听感、实际偏差、FL 版本及复查方法。提交示例请使用自制测试音或有权公开的素材，避免上传私人路径和商业采样。
+下一步优先做变速拍点图、重复乐句对齐和更大规模的盲测。欢迎通过 [Issues](https://github.com/cwz-123/fl-studio-remake/issues) 提供可复现小节、预期与实际偏差、版本和自制短样。不要上传私有分轨、商业采样或账号信息。
 
-## 许可
-
-本仓库原创脚本和文档采用 [MIT 许可证](LICENSE)。曲名和参考链接仅用于说明案例，相关作品权利归各自权利人所有。
+原创代码与文档使用 [MIT](LICENSE)。模型来自 [Spotify Basic Pitch](https://github.com/spotify/basic-pitch)，离线效果使用 [Pedalboard](https://github.com/spotify/pedalboard)，相关依赖和素材各自遵循上游许可。仓库不附模型、FL 模板、插件或原曲。
